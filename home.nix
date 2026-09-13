@@ -28,10 +28,13 @@
   fonts.fontconfig.enable = true;
 
   home.packages = with pkgs; [
+    chromium
     cline-pkg
     gcc
     git
     qbittorrent
+    sone
+    telegram-desktop
     vlc
 
     # Nerd Font for terminal icons (lazyvim, starship, etc.)
@@ -56,6 +59,18 @@
     extraConfig = ''
       allow_remote_control yes
     '';
+  };
+
+  # OpenCode
+  programs.opencode = {
+    enable = true;
+
+    # Optional: Configure OpenCode settings declaratively
+    settings = {
+      autoupdate = true;
+      # You can specify your preferred default models here
+      # model = "anthropic/claude-sonnet-4-20250514"; 
+    };
   };
 
   # Let Home Manager manage itself
