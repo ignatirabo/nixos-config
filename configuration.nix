@@ -155,6 +155,14 @@
     viAlias = true;
   };
 
+  programs.steam = {
+    enable = true;
+    extraCompatPackages = with pkgs; [ proton-ge-bin ];
+    protontricks.enable = true;
+    gamescopeSession.enable = true;
+    remotePlay.openFirewall = true;
+  };
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
