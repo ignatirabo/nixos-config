@@ -91,6 +91,33 @@ nix-prefetch-url --unpack "https://registry.npmjs.org/@cline/cli-linux-x64/-/cli
 
 Never invent a hash.
 
+### KDE launcher missing installed apps
+
+Symptom: a package installed via `home.packages` runs fine from the terminal
+(e.g. `chromium`, `telegram-desktop`) but is absent from the KDE app launcher,
+even though its `.desktop` file exists in
+`/etc/profiles/per-user/ignatirabo/share/applications/` and that path is in
+`XDG_DATA_DIRS`.
+
+Cause: Plasma's cached application database (`ksycoca`) is stale. Its file
+watcher does not reliably notice the atomically-replaced Home Manager profile
+symlink, so newly added/changed `.desktop` files are not picked up.
+
+Fix (user-level cache; no rebuild/switch needed):
+
+```bash
+kbuildsycoca6 --noincremental
+```
+
+Then confirm the entry is registered:
+
+```bash
+kbuildsycoca6 --menutest | grep -iE 'chromium|telegram'
+```
+
+If it still doesn't show, restart the shell (`kquitapp6 plasmashell && kstart
+plasmashell`) or log out/in.
+
 ## Updating dependencies
 
 ```bash
