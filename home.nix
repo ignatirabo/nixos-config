@@ -21,8 +21,12 @@
       "x-scheme-handler/https" = "zen-beta.desktop";
       "x-scheme-handler/about" = "zen-beta.desktop";
       "x-scheme-handler/unknown" = "zen-beta.desktop";
+      "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
     };
+    associations.added."x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
   };
+
+  xdg.configFile."mimeapps.list".force = true;
 
   # Make fonts installed via home.packages discoverable by fontconfig
   fonts.fontconfig.enable = true;
@@ -32,7 +36,9 @@
     claude-code
     cline-pkg
     gcc
+    gh
     git
+    glab
     moonlight-qt
     qbittorrent
     sone
@@ -61,6 +67,11 @@
     extraConfig = ''
       allow_remote_control yes
     '';
+  };
+
+  # Ghostty terminal emulator
+  programs.ghostty = {
+    enable = true;
   };
 
   # OpenCode

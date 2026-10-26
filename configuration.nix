@@ -37,6 +37,9 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
+  # Enable Bluetooth.
+  hardware.bluetooth.enable = true;
+
   # Set your time zone.
   time.timeZone = "America/Argentina/Cordoba";
 
@@ -62,6 +65,8 @@
   # Enable the KDE Plasma Desktop Environment.
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
+
+  services.fprintd.enable = true;
 
   # Nvidia (hybrid / Optimus) — add near the other "services.xserver" settings
   services.xserver.videoDrivers = [ "nvidia" ];
@@ -182,6 +187,27 @@
     "nix-command"
     "flakes"
   ];
+
+  nix.settings.min-free = 5 * 1024 * 1024 * 1024;
+  nix.settings.max-free = 15 * 1024 * 1024 * 1024;
+
+  systemd.services.nix-gc-generations = {
+    description = "Prune old NixOS system generations";
+    serviceConfig.Type = "oneshot";
+    script = ''
+      ${pkgs.nix}/bin/nix-env --delete-generations +3 --profile /nix/var/nix/profiles/system
+      ${pkgs.nix}/bin/nix-collect-garbage -d
+    '';
+  };
+
+  systemd.timers.nix-gc-generations = {
+    description = "Weekly pruning of old NixOS generations";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "weekly";
+      Persistent = true;
+    };
+  };
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
