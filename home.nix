@@ -128,7 +128,7 @@ in
         type = "local";
         enabled = true;
         command = [
-          (lib.getExe' pkgs.uv "uvx")
+          "${config.home.profileDirectory}/bin/uvx"
           "--isolated"
           "--no-config"
           "--no-env-file"
