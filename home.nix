@@ -65,6 +65,7 @@ in
     qbittorrent
     sone
     telegram-desktop
+    uv
     vlc
 
     # Nerd Font for terminal icons (lazyvim, starship, etc.)
@@ -109,6 +110,7 @@ in
 
   # Default terminal: $TERMINAL for CLI tools, kdeglobals for Plasma
   home.sessionVariables.TERMINAL = "ghostty";
+  home.sessionVariables.UV_PYTHON_PREFERENCE = "only-system";
 
   home.activation.setDefaultTerminal = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     $DRY_RUN_CMD ${lib.getExe' pkgs.kdePackages.kconfig "kwriteconfig6"} --file kdeglobals --group General --key TerminalApplication ghostty
@@ -122,6 +124,29 @@ in
     # Optional: Configure OpenCode settings declaratively
     settings = {
       autoupdate = true;
+      mcp.godot-ai = {
+        type = "local";
+        enabled = true;
+        command = [
+          (lib.getExe' pkgs.uv "uvx")
+          "--isolated"
+          "--no-config"
+          "--no-env-file"
+          "--no-sources"
+          "--no-build"
+          "--index-strategy" "first-index"
+          "--keyring-provider" "disabled"
+          "--index" "https://pypi.org/simple"
+          "--default-index" "https://pypi.org/simple"
+          "--find-links" "https://pypi.org/simple/godot-ai/"
+          "--link-mode" "copy"
+          "--from" "godot-ai==4.3.1"
+          "godot-ai"
+          "attach"
+          "--port" "8000"
+          "--ws-port" "9500"
+        ];
+      };
       # You can specify your preferred default models here
       # model = "anthropic/claude-sonnet-4-20250514"; 
     };
