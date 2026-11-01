@@ -128,13 +128,17 @@
   users.users."ignatirabo" = {
     isNormalUser = true;
     description = "Ignacio Tiraboschi";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "libvirtd" ];
     packages = with pkgs; [
       kdePackages.kate
     #  thunderbird
     ];
     shell = pkgs.zsh;
   };
+
+  # Virtual machines (KVM/QEMU) for testing other distributions
+  virtualisation.libvirtd.enable = true;
+  programs.virt-manager.enable = true;
 
   # Install firefox.
   programs.firefox.enable = true;
@@ -191,22 +195,12 @@
   nix.settings.min-free = 5 * 1024 * 1024 * 1024;
   nix.settings.max-free = 15 * 1024 * 1024 * 1024;
 
-  systemd.services.nix-gc-generations = {
-    description = "Prune old NixOS system generations";
-    serviceConfig.Type = "oneshot";
-    script = ''
-      ${pkgs.nix}/bin/nix-env --delete-generations +3 --profile /nix/var/nix/profiles/system
-      ${pkgs.nix}/bin/nix-collect-garbage -d
-    '';
-  };
+  nix.settings.auto-optimise-store = true;
 
-  systemd.timers.nix-gc-generations = {
-    description = "Weekly pruning of old NixOS generations";
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "weekly";
-      Persistent = true;
-    };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
   };
 
   # Some programs need SUID wrappers, can be configured further or are

@@ -1,6 +1,26 @@
 # home.nix
 { config, pkgs, lib, cline-pkg, zen-browser, ... }:
 
+let
+  orca =
+    let
+      version = "1.4.245";
+      src = pkgs.fetchurl {
+        url = "https://github.com/stablyai/orca/releases/download/v${version}/orca-linux.AppImage";
+        hash = "sha256-uNwzG8ck3gTasysc79OWlUANoVpTAiBUuXaC7a0f+dg=";
+      };
+      contents = pkgs.appimageTools.extract { pname = "orca"; inherit version src; };
+    in
+    pkgs.appimageTools.wrapType2 {
+      pname = "orca";
+      inherit version src;
+      extraInstallCommands = ''
+        install -Dm444 ${contents}/orca-ide.desktop $out/share/applications/orca-ide.desktop
+        install -Dm444 ${contents}/orca-ide.png $out/share/icons/hicolor/512x512/apps/orca-ide.png
+        substituteInPlace $out/share/applications/orca-ide.desktop --replace-fail "Exec=AppRun" "Exec=orca"
+      '';
+    };
+in
 {
   imports = [
     ./nvim.nix   # LazyVim / Neovim configuration
@@ -39,7 +59,9 @@
     gh
     git
     glab
+    godot
     moonlight-qt
+    orca
     qbittorrent
     sone
     telegram-desktop
@@ -72,7 +94,26 @@
   # Ghostty terminal emulator
   programs.ghostty = {
     enable = true;
+
+    settings = {
+      theme = "Builtin Tango Dark";
+
+      keybind = [
+        "alt+t=new_tab"
+        "alt+shift+t=prompt_tab_title"
+        "alt+d=new_split:right"
+        "alt+shift+d=new_split:down"
+      ];
+    };
   };
+
+  # Default terminal: $TERMINAL for CLI tools, kdeglobals for Plasma
+  home.sessionVariables.TERMINAL = "ghostty";
+
+  home.activation.setDefaultTerminal = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD ${lib.getExe' pkgs.kdePackages.kconfig "kwriteconfig6"} --file kdeglobals --group General --key TerminalApplication ghostty
+    $DRY_RUN_CMD ${lib.getExe' pkgs.kdePackages.kconfig "kwriteconfig6"} --file kdeglobals --group General --key TerminalService com.mitchellh.ghostty.desktop
+  '';
 
   # OpenCode
   programs.opencode = {
