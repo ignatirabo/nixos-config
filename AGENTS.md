@@ -125,8 +125,9 @@ nix flake update                     # update all inputs + flake.lock
 nix flake update nixpkgs             # update a single input
 ```
 
-`flake.lock` changes should be committed alongside config changes. Do not commit
-`flake.lock` edits unless the user asks (see Git below).
+`flake.lock` changes should be committed alongside config changes, but only once
+the user has confirmed the updated system works. When the user asks to commit,
+include `flake.lock` without asking again (see Git below).
 
 ## Git
 
