@@ -60,6 +60,7 @@ in
     git
     glab
     godot
+    jq
     moonlight-qt
     orca
     qbittorrent
