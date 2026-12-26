@@ -117,40 +117,7 @@ in
     $DRY_RUN_CMD ${lib.getExe' pkgs.kdePackages.kconfig "kwriteconfig6"} --file kdeglobals --group General --key TerminalService com.mitchellh.ghostty.desktop
   '';
 
-  # OpenCode
-  programs.opencode = {
-    enable = true;
-
-    # Optional: Configure OpenCode settings declaratively
-    settings = {
-      autoupdate = true;
-      mcp.godot-ai = {
-        type = "local";
-        enabled = true;
-        command = [
-          "${config.home.profileDirectory}/bin/uvx"
-          "--isolated"
-          "--no-config"
-          "--no-env-file"
-          "--no-sources"
-          "--no-build"
-          "--index-strategy" "first-index"
-          "--keyring-provider" "disabled"
-          "--index" "https://pypi.org/simple"
-          "--default-index" "https://pypi.org/simple"
-          "--find-links" "https://pypi.org/simple/godot-ai/"
-          "--link-mode" "copy"
-          "--from" "godot-ai==4.3.1"
-          "godot-ai"
-          "attach"
-          "--port" "8000"
-          "--ws-port" "9500"
-        ];
-      };
-      # You can specify your preferred default models here
-      # model = "anthropic/claude-sonnet-4-20250514"; 
-    };
-  };
+  programs.opencode.enable = true;
 
   # Let Home Manager manage itself
   programs.home-manager.enable = true;
