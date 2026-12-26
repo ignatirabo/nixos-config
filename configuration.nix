@@ -17,7 +17,7 @@
   };
   boot.loader.systemd-boot = {
     enable = true;
-    configurationLimit = 3;
+    configurationLimit = 2;
     xbootldrMountPoint = "/boot";
   };
   boot.loader.grub.enable = false;
